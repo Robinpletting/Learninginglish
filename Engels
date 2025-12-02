@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Engels Taal App - Oefenen & Voortgang</title>
+    <!-- Tailwind CSS (voor styling) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome (voor iconen) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <!-- QR Code Bibliotheek (voor het genereren van de code) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+
+        /* Standaard Dark Mode Variabelen */
+        :root {
+            --color-bg-primary: #111827;
+            /* Gray-900 */
+            --color-bg-secondary: #1f2937;
+            /* Gray-800 */
+            --color-text-base: #f3f4f6;
+            /* Gray-100 */
+            --color-accent-main: #2dd4bf;
+            /* Teal-400 */
+            --color-accent-dark: #0d9488;
+            /* Teal-600 (Primaire knoppen) */
+            --color-success: #10b981;
+            /* Green-500 */
+            --color-error: #ef4444;
+            /* Red-500 */
+        }
+
+        /* Light Mode Variabelen (wordt geactiveerd via JavaScript) */
+        body.light-mode {
+            --color-bg-primary: #f9fafb;
+            /* Gray-50 */
+            --color-bg-secondary: #ffffff;
+            /* White */
+            --color-text-base: #1f2937;
+            /* Gray-800 */
+            --color-accent-main: #0d9488;
+            /* Teal-600 */
+            --color-accent-dark: #2dd4bf;
+            /* Teal-400 */
+            --color-success: #059669;
+            /* Green-600 */
+            --color-error: #dc2626;
+            /* Red-600 */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-bg-primary);
+            color: var(--color-text-base);
+            overflow-x: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            padding: 1rem;
+            /* Zorg voor voldoende padding aan de linkerkant op mobiel, zodat de menu-knop de inhoud niet overlapt */
+            padding-left: 5rem;
+            /* Ruimte voor de vaste hamburger-knop */
+        }
+
+        @media (min-width: 640px) {
+
+            /* Vanaf sm breakpoint (tablet/desktop) */
+            .app-container {
+                padding-left: 1rem;
+                /* Minder padding nodig op grotere schermen */
+            }
+        }
+
+        .card {
+            background-color: var(--color-bg-secondary);
+            border: 1px solid #374151;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        /* Card update voor Light Mode */
+        body.light-mode .card {
+            border: 1px solid #e5e7eb;
+            /* Gray-200 */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+        }
+
+        .accent-text {
+            color: var(--color-accent-main);
+        }
+
+        .accent-bg {
+            background-color: var(--color-accent-dark);
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 300px;
+            background-color: #0d121c;
+            /* Nog donkerder voor contrast */
+            z-index: 60;
+            /* Hoger dan de knop */
+            padding: 1.5rem;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.7);
+            overflow-y: auto;
+        }
+
+        body.light-mode .sidebar {
+            background-color: #f3f4f6;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.15);
+            border-right: 1px solid #d1d5db;
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        /* Navigatie links */
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 0.75rem;
+            transition: background-color 0.2s, color 0.2s;
+            color: #d1d5db;
+            /* Lichtere tekst in donkere zijbalk */
+        }
+
+        .sidebar-link:hover {
+            background-color: #1f2937;
+            /* Gray-800 */
+            color: white;
+        }
+
+        .sidebar-link.active {
+            background-color: var(--color-accent-dark);
+            color: white;
+            font-weight: 600;
+        }
+
+        body.light-mode .sidebar-link {
+            color: #374151;
+            /* Donkere tekst in lichte zijbalk */
+        }
+
+        body.light-mode .sidebar-link:hover {
+            background-color: #e5e7eb;
+            color: var(--color-text-base);
+        }
+
+        body.light-mode .sidebar-link.active {
+            background-color: var(--color-accent-main);
+            color: white;
+        }
+
+        /* Niveau knoppen */
+        .level-link {
+            transition: background-color 0.2s;
+        }
+
+        /* Hamburger Menu Knop (Vastgezet) */
+        #menu-toggle-btn {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 70;
+            /* Zorg ervoor dat deze knop ALTIJD boven de overlay en sidebar zit */
+            background-color: var(--color-accent-dark);
+            color: white;
+            padding: 0.75rem;
+            border-radius: 9999px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
+            transition: background-color 0.2s, transform 0.2s;
+        }
+
+        #menu-toggle-btn:hover {
+            background-color: #0f766e;
+        }
+
+        /* Inhoud Overlay */
+        .content-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 50;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        .content-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Algemene kleuraanpassingen voor Light Mode consistentie */
+        body.light-mode .text-gray-400 {
+            color: #6b7280;
+        }
+
+        body.light-mode .text-gray-300 {
+            color: #4b5563;
+        }
+
+        body.light-mode .border-gray-700 {
+            border-color: #e5e7eb;
+        }
+
+        /* Spreek module achtergrond in Dark Mode */
+        .bg-gray-700-speak {
+            background-color: #374151;
+            border-color: #4b5563;
+        }
+
+        /* Spreek module achtergrond in Light Mode */
+        body.light-mode .bg-gray-700-speak {
+            background-color: #f3f4f6;
+            border-color: #d1d5db;
+            color: #1f2937;
+        }
+    </style>
+</head>
+
+<body class="dark-mode">
+
+    <!-- HAMBURGER MENU KNOP -->
+    <button id="menu-toggle-btn" aria-label="Menu openen">
+        <i class="fas fa-bars text-xl" aria-hidden="true"></i>
+    </button>
+
+    <!-- SIDEBAR / OFF-CANVAS NAVIGATIE -->
+    <aside id="sidebar" class="sidebar" role="navigation" aria-label="Hoofdnavigatie en Niveauselectie">
+
+        <!-- Logo en Sluit knop -->
+        <div class="flex items-center justify-between pb-6 mb-6 border-b border-gray-700">
+            <span class="text-2xl font-extrabold tracking-tighter text-white">
+                <i class="fas fa-book-open mr-2 text-teal-400" aria-hidden="true"></i> Engels<span class="text-red-500">Punt</span>
+            </span>
+            <button id="close-sidebar-btn" class="text-gray-400 hover:text-white" aria-label="Sluit Menu">
+                <i class="fas fa-times text-2xl"></i>
+            </button>
+        </div>
+
+        <!-- HOOFD LINKS -->
+        <div class="space-y-2 mb-8">
+            <button class="sidebar-link active" data-view="dashboard">
+                <i class="fas fa-chart-line sidebar-icon mr-3" aria-hidden="true"></i> Dashboard
+            </button>
+            <button class="sidebar-link" data-view="profile">
+                <i class="fas fa-user-circle sidebar-icon mr-3" aria-hidden="true"></i> Profiel
+            </button>
+            <button class="sidebar-link" data-view="qr-code">
+                <i class="fas fa-qrcode sidebar-icon mr-3" aria-hidden="true"></i> QR Code
+            </button>
+            <button id="open-newsletter-modal-sidebar" class="sidebar-link" aria-controls="newsletter-modal">
+                <i class="fas fa-newspaper sidebar-icon mr-3" aria-hidden="true"></i> Nieuwsbrief
+            </button>
+            <button class="sidebar-link" data-view="settings">
+                <i class="fas fa-cog sidebar-icon mr-3" aria-hidden="true"></i> Instellingen
+            </button>
+        </div>
+
+        <!-- NIVEAU SELECTIE -->
+        <div class="space-y-4">
+            <h3 class="text-lg font-bold text-gray-400 uppercase tracking-wider border-t border-gray-700 pt-4">Oefen
+                Niveau's (CEFR)</h3>
+            <div class="grid grid-cols-3 gap-2">
+                <!-- Data-level wordt gebruikt in de JS om het niveau te bepalen -->
+                <button class="level-link px-3 py-2 text-sm font-semibold rounded-lg bg-gray-700 hover:bg-teal-600 transition-colors active" data-level="A1">A1</button>
+                <button class="level-link px-3 py-2 text-sm font-semibold rounded-lg bg-gray-700 hover:bg-teal-600 transition-colors" data-level="A2">A2</button>
+                <button class="level-link px-3 py-2 text-sm font-semibold rounded-lg bg-gray-700 hover:bg-teal-600 transition-colors" data-level="B1">B1</button>
+                <button class="level-link px-3 py-2 text-sm font-semibold rounded-lg bg-gray-700 hover:bg-teal-600 transition-colors" data-level="B2">B2</button>
+                <button class="level-link px-3 py-2 text-sm font-semibold rounded-lg bg-gray-700 hover:bg-teal-600 transition-colors" data-level="C1">C1</button>
+                <button class="level-link px-3 py-2 text-sm font-semibold rounded-lg bg-gray-700 hover:bg-teal-600 transition-colors" data-level="C2">C2</button>
+                <button class="level-link col-span-3 px-3 py-2 text-sm font-semibold rounded-lg bg-red-800 hover:bg-red-700 transition-colors" data-level="D1">D1 <i class="fas fa-bolt"></i></button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- INHOUD OVERLAY (Sluit zijbalk bij klik buiten de zijbalk) -->
+    <div id="content-overlay" class="content-overlay"></div>
+
+    <!-- Hoofd Applicatie Container -->
+    <div class="app-container" id="main-content">
+        <div class="max-w-4xl mx-auto py-16">
+
+            <!-- --------------------------------- DASHBOARD / EXERCISE VIEW --------------------------------- -->
+            <section id="dashboard-view" class="view space-y-8" role="region" aria-labelledby="dashboard-title">
+                <h1 id="dashboard-title" class="text-3xl font-extrabold accent-text mb-6">Voortgang & Oefeningen
+                    <span id="current-level-display" class="ml-2 bg-teal-500 text-white text-base px-3 py-1 rounded-full align-middle">A1</span>
+                </h1>
+
+                <!-- Score Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <div class="card p-5 rounded-2xl text-center shadow-lg" id="score-card-points"
+                        style="background-color: var(--color-accent-dark); border-color: var(--color-accent-main);"
+                        aria-live="polite">
+                        <i class="fas fa-star text-4xl text-white mb-2" aria-hidden="true"></i>
+                        <p class="text-sm font-medium text-teal-200">TOTAAL PUNTEN</p>
+                        <p id="score-points" class="text-3xl font-black text-white">0</p>
+                    </div>
+                    <div class="card p-5 rounded-2xl text-center shadow-lg" id="score-card-correct" aria-live="polite">
+                        <i class="fas fa-check-circle text-4xl accent-text mb-2" aria-hidden="true"></i>
+                        <p class="text-sm font-medium text-gray-400">Correcte Antwoorden</p>
+                        <p id="score-correct" class="text-3xl font-bold text-white">0</p>
+                    </div>
+                    <div class="card p-5 rounded-2xl text-center shadow-lg" id="score-card-attempts" aria-live="polite">
+                        <i class="fas fa-tasks text-4xl accent-text mb-2" aria-hidden="true"></i>
+                        <p class="text-sm font-medium text-gray-400">Totaal Pogingen</p>
+                        <p id="score-attempts" class="text-3xl font-bold text-white">0</p>
+                    </div>
+                </div>
+
+                <!-- Quiz Module -->
+                <section class="p-6 card rounded-2xl shadow-xl">
+                    <h2 class="text-2xl font-bold text-white mb-4 flex items-center">
+                        <i class="fas fa-question-circle mr-3 accent-text" aria-hidden="true"></i> Grammatica &
+                        Vocabulaire Quiz
+                    </h2>
+
+                    <div id="quiz-area" class="space-y-4" role="status" aria-live="polite">
+                        <!-- De vraag en antwoordknoppen komen hier -->
+                    </div>
+                    
+
+                    <div id="feedback-area" class="mt-4 p-4 rounded-xl hidden" role="alert">
+                        <p id="feedback-message" class="font-semibold"></p>
+                        <p id="feedback-rule" class="text-sm mt-2 text-gray-300"></p
